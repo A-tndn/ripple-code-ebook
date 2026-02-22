@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Shortcuts - The Ripple Code</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Shortcuts Page Specific Styles */
+        .shortcuts-hero {
+            text-align: center;
+            padding: var(--space-lg) var(--space-md);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-lg);
+        }
+
+        .shortcuts-hero h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: var(--space-xs);
+        }
+
+        .shortcuts-hero p {
+            font-size: var(--font-size-lg);
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .shortcut-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            margin-bottom: var(--space-md);
+            box-shadow: var(--shadow-md);
+            border-left: 6px solid var(--ripple-blue);
+            transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+        }
+
+        .shortcut-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .shortcut-card.green { border-left-color: var(--ripple-green); }
+        .shortcut-card.orange { border-left-color: var(--ripple-orange); }
+        .shortcut-card.purple { border-left-color: var(--ripple-purple); }
+        .shortcut-card.pink { border-left-color: var(--ripple-pink); }
+        .shortcut-card.teal { border-left-color: var(--ripple-teal); }
+
+        .shortcut-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-sm);
+        }
+
+        .shortcut-icon {
+            font-size: 2.5rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            background: var(--bg-accent);
+            flex-shrink: 0;
+        }
+
+        .shortcut-card.green .shortcut-icon { background: var(--bg-success); }
+        .shortcut-card.orange .shortcut-icon { background: var(--bg-warning); }
+        .shortcut-card.purple .shortcut-icon { background: #f3e5f5; }
+        .shortcut-card.pink .shortcut-icon { background: #fce4ec; }
+        .shortcut-card.teal .shortcut-icon { background: #e0f2f1; }
+
+        .shortcut-title {
+            font-size: var(--font-size-xl);
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .shortcut-subtitle {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+
+        .shortcut-description {
+            margin-bottom: var(--space-sm);
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .shortcut-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: var(--space-sm);
+        }
+
+        .feature-tag {
+            background: var(--bg-secondary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+        }
+
+        .steps-container {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            padding: var(--space-sm) var(--space-md);
+            margin-top: var(--space-sm);
+        }
+
+        .steps-toggle {
+            background: none;
+            border: 2px solid var(--ripple-blue);
+            color: var(--ripple-blue);
+            padding: 8px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-size: var(--font-size-sm);
+            font-weight: bold;
+            transition: all var(--transition-normal);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .steps-toggle:hover {
+            background: var(--ripple-blue);
+            color: white;
+        }
+
+        .steps-content {
+            display: none;
+            margin-top: var(--space-sm);
+        }
+
+        .steps-content.active {
+            display: block;
+        }
+
+        .step {
+            display: flex;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-sm);
+            align-items: flex-start;
+        }
+
+        .step-number {
+            background: var(--ripple-blue);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: var(--font-size-sm);
+            flex-shrink: 0;
+        }
+
+        .shortcut-card.green .step-number { background: var(--ripple-green); }
+        .shortcut-card.orange .step-number { background: var(--ripple-orange); }
+        .shortcut-card.purple .step-number { background: var(--ripple-purple); }
+        .shortcut-card.pink .step-number { background: var(--ripple-pink); }
+        .shortcut-card.teal .step-number { background: var(--ripple-teal); }
+
+        .step-text {
+            flex: 1;
+            padding-top: 4px;
+        }
+
+        .step-text strong {
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .step-text code {
+            background: #e8eaf6;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: var(--font-size-sm);
+            color: #283593;
+        }
+
+        .automation-note {
+            background: #fff8e1;
+            border: 2px solid var(--ripple-yellow);
+            border-radius: var(--radius-md);
+            padding: var(--space-sm);
+            margin-top: var(--space-sm);
+        }
+
+        .automation-note h4 {
+            color: #f57f17;
+            margin-bottom: 4px;
+        }
+
+        .requirements-box {
+            background: var(--bg-accent);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .requirements-box h3 {
+            color: var(--ripple-blue);
+            margin-bottom: var(--space-xs);
+        }
+
+        .requirements-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .requirements-list li {
+            padding: 6px 0;
+            padding-left: 28px;
+            position: relative;
+        }
+
+        .requirements-list li::before {
+            content: "✅";
+            position: absolute;
+            left: 0;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--ripple-blue);
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: var(--space-md);
+            font-size: var(--font-size-lg);
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .shortcut-grid-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+        }
+
+        .overview-card {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: var(--space-sm);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: transform var(--transition-normal);
+        }
+
+        .overview-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .overview-card .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        .overview-card h4 {
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .overview-card p {
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+        }
+
+        .section-divider {
+            text-align: center;
+            margin: var(--space-lg) 0;
+            position: relative;
+        }
+
+        .section-divider::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--ripple-blue), transparent);
+        }
+
+        .section-divider span {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 0 var(--space-md);
+            position: relative;
+            color: var(--ripple-blue);
+            font-size: var(--font-size-xl);
+            font-weight: bold;
+        }
+
+        .tip-box {
+            background: #e8f5e9;
+            border-left: 4px solid var(--ripple-green);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            padding: var(--space-sm);
+            margin: var(--space-sm) 0;
+        }
+
+        .tip-box strong {
+            color: var(--ripple-green);
+        }
+
+        @media (max-width: 768px) {
+            .shortcuts-hero h1 {
+                font-size: 2rem;
+            }
+
+            .shortcut-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .shortcut-grid-overview {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">&#8592; Back to The Ripple Code</a>
+
+        <div class="shortcuts-hero">
+            <h1>Apple Shortcuts</h1>
+            <p>Bring your Ripple Code practice into everyday life with these iPhone and iPad shortcuts</p>
+        </div>
+
+        <!-- Requirements -->
+        <div class="requirements-box">
+            <h3>What You Need</h3>
+            <ul class="requirements-list">
+                <li>iPhone or iPad running iOS 16 or later</li>
+                <li>The <strong>Shortcuts</strong> app (pre-installed on all iPhones and iPads)</li>
+                <li>A parent or guardian to help set up the shortcuts</li>
+            </ul>
+        </div>
+
+        <!-- Overview Grid -->
+        <h2>Available Shortcuts</h2>
+        <div class="shortcut-grid-overview">
+            <div class="overview-card">
+                <div class="card-icon">🌊</div>
+                <h4>Daily Ripple Check-In</h4>
+                <p>Morning intention setting for positive ripples</p>
+            </div>
+            <div class="overview-card">
+                <div class="card-icon">📓</div>
+                <h4>Ripple Journal</h4>
+                <p>Quick-log ripple observations on the go</p>
+            </div>
+            <div class="overview-card">
+                <div class="card-icon">🌡️</div>
+                <h4>Mood Ripple Meter</h4>
+                <p>Track emotions and their ripple effects</p>
+            </div>
+            <div class="overview-card">
+                <div class="card-icon">🎯</div>
+                <h4>Kindness Ripple Challenge</h4>
+                <p>Get a random act of kindness to try today</p>
+            </div>
+            <div class="overview-card">
+                <div class="card-icon">🌙</div>
+                <h4>Evening Ripple Reflection</h4>
+                <p>End-of-day review of ripples created</p>
+            </div>
+            <div class="overview-card">
+                <div class="card-icon">📖</div>
+                <h4>Open The Ripple Code</h4>
+                <p>Quick launcher for your ebook lessons</p>
+            </div>
+        </div>
+
+        <div class="section-divider"><span>Step-by-Step Guides</span></div>
+
+        <!-- Shortcut 1: Daily Ripple Check-In -->
+        <div class="shortcut-card" id="daily-checkin">
+            <div class="shortcut-header">
+                <div class="shortcut-icon">🌊</div>
+                <div>
+                    <div class="shortcut-title">Daily Ripple Check-In</div>
+                    <div class="shortcut-subtitle">Start each day with a ripple intention</div>
+                </div>
+            </div>
+
+            <p class="shortcut-description">
+                This shortcut runs each morning and asks you to set a positive ripple intention for the day. It greets you by name, presents an inspiring ripple thought, and saves your intention to a note so you can look back later.
+            </p>
+
+            <div class="shortcut-features">
+                <span class="feature-tag">Morning Routine</span>
+                <span class="feature-tag">Intention Setting</span>
+                <span class="feature-tag">Notes Integration</span>
+                <span class="feature-tag">Chapters 1-4</span>
+            </div>
+
+            <button class="steps-toggle" onclick="toggleSteps('checkin-steps')">
+                Show Setup Steps &#9660;
+            </button>
+
+            <div class="steps-content" id="checkin-steps">
+                <div class="steps-container">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">
+                            <strong>Open the Shortcuts app</strong>
+                            Tap the <strong>+</strong> button in the top right to create a new shortcut.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">
+                            <strong>Add action: "Text"</strong>
+                            Search for and add a <code>Text</code> action. Enter a list of ripple quotes, one per line:
+                            <br><br>
+                            <code>Every kind word creates a ripple that reaches farther than you know.</code><br>
+                            <code>Your smile can start a chain reaction of happiness!</code><br>
+                            <code>Small actions create big waves - what ripple will you start?</code><br>
+                            <code>You are a ripple maker! Choose your ripples wisely today.</code><br>
+                            <code>Even a tiny pebble makes ripples that reach the shore.</code><br>
+                            <code>Today's kindness becomes tomorrow's echo.</code><br>
+                            <code>Be the ripple you want to see in the world!</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">
+                            <strong>Add action: "Split Text"</strong>
+                            Set separator to <code>New Lines</code>. This breaks your quotes into a list.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">
+                            <strong>Add action: "Get Item from List"</strong>
+                            Set it to <code>Random Item</code>. This picks one quote at random.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-text">
+                            <strong>Add action: "Show Alert"</strong>
+                            Set the title to <code>Good Morning, Ripple Maker! 🌊</code><br>
+                            Set the message to the <code>Random Item</code> variable from step 4.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <div class="step-text">
+                            <strong>Add action: "Ask for Input"</strong>
+                            Set the prompt to: <code>What positive ripple will you create today?</code><br>
+                            Set input type to <code>Text</code>.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">7</div>
+                        <div class="step-text">
+                            <strong>Add action: "Text"</strong>
+                            Create a formatted log entry:<br>
+                            <code>🌊 Ripple Intention - [Current Date]</code><br>
+                            <code>Quote: [Random Item]</code><br>
+                            <code>My Intention: [Provided Input]</code><br>
+                            <code>---</code><br>
+                            (Use the variable buttons to insert Current Date, the random item, and the provided input.)
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">8</div>
+                        <div class="step-text">
+                            <strong>Add action: "Append to Note"</strong>
+                            Choose or create a note called <strong>"My Ripple Journal"</strong>. Set the body to the formatted text from step 7.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">9</div>
+                        <div class="step-text">
+                            <strong>Name your shortcut</strong>
+                            Tap the name at the top and set it to <code>Daily Ripple Check-In</code>. Choose the 🌊 icon and a blue color.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="automation-note">
+                    <h4>Make It Automatic</h4>
+                    <p>Go to the <strong>Automation</strong> tab in the Shortcuts app. Tap <strong>+</strong> and choose <strong>Time of Day</strong>. Set it to your wake-up time (e.g. 7:00 AM). Select <strong>"Run Immediately"</strong> and choose this shortcut. Now it runs every morning!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shortcut 2: Ripple Journal -->
+        <div class="shortcut-card green" id="ripple-journal">
+            <div class="shortcut-header">
+                <div class="shortcut-icon">📓</div>
+                <div>
+                    <div class="shortcut-title">Ripple Journal</div>
+                    <div class="shortcut-subtitle">Log ripple observations anywhere, anytime</div>
+                </div>
+            </div>
+
+            <p class="shortcut-description">
+                Spotted a ripple in the real world? Use this shortcut to quickly log what happened. It captures the action (cause), how it spread (carrier), and what came back (echo) - just like the Ripple Log in Chapter 5!
+            </p>
+
+            <div class="shortcut-features">
+                <span class="feature-tag">Quick Logging</span>
+                <span class="feature-tag">Cause-Carrier-Echo</span>
+                <span class="feature-tag">Notes Integration</span>
+                <span class="feature-tag">Chapter 5</span>
+            </div>
+
+            <button class="steps-toggle" onclick="toggleSteps('journal-steps')">
+                Show Setup Steps &#9660;
+            </button>
+
+            <div class="steps-content" id="journal-steps">
+                <div class="steps-container">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">
+                            <strong>Create a new shortcut</strong>
+                            Open the Shortcuts app and tap <strong>+</strong> to start.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">
+                            <strong>Add action: "Choose from Menu"</strong>
+                            Set the prompt to: <code>What type of ripple did you observe?</code><br>
+                            Add these menu options: <code>Positive Ripple</code>, <code>Negative Ripple</code>, <code>Neutral Ripple</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">
+                            <strong>Inside each menu option, add: "Ask for Input"</strong>
+                            For each of the 3 menu items, add these three "Ask for Input" actions:<br>
+                            <code>What was the CAUSE? (What action started the ripple?)</code><br>
+                            <code>What was the CARRIER? (How did the ripple spread?)</code><br>
+                            <code>What was the ECHO? (What came back?)</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">
+                            <strong>After the menu, add action: "Text"</strong>
+                            Format the log entry:<br>
+                            <code>📓 Ripple Log - [Current Date]</code><br>
+                            <code>Type: [Chosen Item]</code><br>
+                            <code>Cause: [answer 1]</code><br>
+                            <code>Carrier: [answer 2]</code><br>
+                            <code>Echo: [answer 3]</code><br>
+                            <code>---</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-text">
+                            <strong>Add action: "Append to Note"</strong>
+                            Choose or create a note called <strong>"My Ripple Journal"</strong>.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <div class="step-text">
+                            <strong>Add action: "Show Alert"</strong>
+                            Set the message to: <code>Ripple logged! Great observation, Ripple Detective! 🔍</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">7</div>
+                        <div class="step-text">
+                            <strong>Name your shortcut</strong>
+                            Set the name to <code>Ripple Journal</code>. Choose the 📓 icon and a green color.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tip-box">
+                    <strong>Tip:</strong> Add this shortcut to your Home Screen for one-tap access! Long-press the shortcut, tap "Details," then tap "Add to Home Screen."
+                </div>
+            </div>
+        </div>
+
+        <!-- Shortcut 3: Mood Ripple Meter -->
+        <div class="shortcut-card orange" id="mood-meter">
+            <div class="shortcut-header">
+                <div class="shortcut-icon">🌡️</div>
+                <div>
+                    <div class="shortcut-title">Mood Ripple Meter</div>
+                    <div class="shortcut-subtitle">Check in with your emotions and track their ripples</div>
+                </div>
+            </div>
+
+            <p class="shortcut-description">
+                Based on Chapter 7's Emotion Thermometer, this shortcut helps you check in with how you're feeling, think about what ripples your mood might create, and suggests a cool-down strategy if you're feeling overwhelmed.
+            </p>
+
+            <div class="shortcut-features">
+                <span class="feature-tag">Emotion Tracking</span>
+                <span class="feature-tag">Cool-Down Tools</span>
+                <span class="feature-tag">Self-Awareness</span>
+                <span class="feature-tag">Chapter 7</span>
+            </div>
+
+            <button class="steps-toggle" onclick="toggleSteps('mood-steps')">
+                Show Setup Steps &#9660;
+            </button>
+
+            <div class="steps-content" id="mood-steps">
+                <div class="steps-container">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">
+                            <strong>Create a new shortcut</strong>
+                            Open the Shortcuts app and tap <strong>+</strong>.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">
+                            <strong>Add action: "Choose from Menu"</strong>
+                            Set the prompt to: <code>How are you feeling right now?</code><br>
+                            Add these options: <code>Happy 😊</code>, <code>Calm 😌</code>, <code>Excited 🤩</code>, <code>Worried 😟</code>, <code>Angry 😠</code>, <code>Sad 😢</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">
+                            <strong>For positive moods (Happy, Calm, Excited):</strong>
+                            Add a "Show Alert" action with:<br>
+                            <code>Your [mood] is creating positive ripples! Think about how your good energy is spreading to people around you. Keep it going! 🌟</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">
+                            <strong>For challenging moods (Worried, Angry, Sad):</strong>
+                            Add a "Choose from Menu" with cool-down options:<br>
+                            <code>Take 5 Deep Breaths 🫁</code><br>
+                            <code>Count to 10 Slowly 🔢</code><br>
+                            <code>Think of 3 Good Things 💭</code><br>
+                            <code>Go for a Short Walk 🚶</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-text">
+                            <strong>Add encouraging follow-up alerts for each cool-down option</strong>
+                            For example, for "Take 5 Deep Breaths":<br>
+                            <code>Let's do it together! Breathe in for 4 counts... hold for 4... breathe out for 4. You're turning a tough ripple into a calm one! 🌊</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <div class="step-text">
+                            <strong>After all menu branches, add: "Ask for Input"</strong>
+                            Prompt: <code>What ripples might your mood create today?</code><br>
+                            Input type: <code>Text</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">7</div>
+                        <div class="step-text">
+                            <strong>Add action: "Text" then "Append to Note"</strong>
+                            Format: <code>🌡️ Mood Check - [Current Date] [Current Time]</code><br>
+                            <code>Mood: [Chosen Item]</code><br>
+                            <code>Expected Ripples: [Provided Input]</code><br>
+                            <code>---</code><br>
+                            Append to your <strong>"My Ripple Journal"</strong> note.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">8</div>
+                        <div class="step-text">
+                            <strong>Name your shortcut</strong>
+                            Set it to <code>Mood Ripple Meter</code>. Choose the 🌡️ icon and an orange color.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="automation-note">
+                    <h4>Make It Automatic</h4>
+                    <p>Set up an automation to run this shortcut after school (e.g. 3:30 PM) so you always check in with your feelings when the day's events are fresh!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shortcut 4: Kindness Ripple Challenge -->
+        <div class="shortcut-card purple" id="kindness-challenge">
+            <div class="shortcut-header">
+                <div class="shortcut-icon">🎯</div>
+                <div>
+                    <div class="shortcut-title">Kindness Ripple Challenge</div>
+                    <div class="shortcut-subtitle">Get a random act of kindness to try today</div>
+                </div>
+            </div>
+
+            <p class="shortcut-description">
+                Ready to create some positive ripples? This shortcut gives you a random kindness challenge to complete. Each challenge is designed to create real ripples that spread outward from you, just like the lessons in Chapters 10-14 about trust, communication, and relationships.
+            </p>
+
+            <div class="shortcut-features">
+                <span class="feature-tag">Random Challenges</span>
+                <span class="feature-tag">Kindness Practice</span>
+                <span class="feature-tag">Social Skills</span>
+                <span class="feature-tag">Chapters 10-14</span>
+            </div>
+
+            <button class="steps-toggle" onclick="toggleSteps('kindness-steps')">
+                Show Setup Steps &#9660;
+            </button>
+
+            <div class="steps-content" id="kindness-steps">
+                <div class="steps-container">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">
+                            <strong>Create a new shortcut</strong>
+                            Open the Shortcuts app and tap <strong>+</strong>.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">
+                            <strong>Add action: "Text"</strong>
+                            Enter these kindness challenges, one per line:<br><br>
+                            <code>Give someone a genuine compliment about something they did well.</code><br>
+                            <code>Write a thank-you note for someone in your family.</code><br>
+                            <code>Help someone without being asked - look for an opportunity!</code><br>
+                            <code>Share something you have with a friend or sibling.</code><br>
+                            <code>Tell someone why you appreciate them.</code><br>
+                            <code>Include someone who looks lonely in your activity.</code><br>
+                            <code>Do one of your family member's chores as a surprise.</code><br>
+                            <code>Make a drawing or card for someone to brighten their day.</code><br>
+                            <code>Listen carefully to someone's whole story without interrupting.</code><br>
+                            <code>Smile at 5 different people today and notice what happens!</code><br>
+                            <code>Pick up litter you see - be a positive ripple for your neighborhood.</code><br>
+                            <code>Ask someone "How are you really doing?" and truly listen.</code><br>
+                            <code>Teach someone something you're good at.</code><br>
+                            <code>Leave a kind note somewhere for a stranger to find.</code><br>
+                            <code>Say "thank you" to someone you usually forget to thank.</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">
+                            <strong>Add action: "Split Text"</strong>
+                            Set separator to <code>New Lines</code>.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">
+                            <strong>Add action: "Get Item from List"</strong>
+                            Set it to <code>Random Item</code>.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-text">
+                            <strong>Add action: "Show Alert"</strong>
+                            Title: <code>Today's Kindness Ripple Challenge! 🎯</code><br>
+                            Message: Use the <code>Random Item</code> variable.<br>
+                            Add a second line: <code>Can you complete this challenge and observe the ripples it creates?</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <div class="step-text">
+                            <strong>Add action: "Text" then "Append to Note"</strong>
+                            Log the challenge:<br>
+                            <code>🎯 Kindness Challenge - [Current Date]</code><br>
+                            <code>Challenge: [Random Item]</code><br>
+                            <code>---</code><br>
+                            Append to <strong>"My Ripple Journal"</strong>.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">7</div>
+                        <div class="step-text">
+                            <strong>Name your shortcut</strong>
+                            Set it to <code>Kindness Ripple Challenge</code>. Choose the 🎯 icon and a purple color.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tip-box">
+                    <strong>Tip:</strong> Try running this shortcut every morning along with your Daily Check-In! You can even ask Siri: "Hey Siri, Kindness Ripple Challenge."
+                </div>
+            </div>
+        </div>
+
+        <!-- Shortcut 5: Evening Ripple Reflection -->
+        <div class="shortcut-card pink" id="evening-reflection">
+            <div class="shortcut-header">
+                <div class="shortcut-icon">🌙</div>
+                <div>
+                    <div class="shortcut-title">Evening Ripple Reflection</div>
+                    <div class="shortcut-subtitle">Review the ripples you created today</div>
+                </div>
+            </div>
+
+            <p class="shortcut-description">
+                End your day by reflecting on the ripples you created. This shortcut guides you through reviewing your actions, celebrating positive ripples, learning from negative ones, and setting a goal for tomorrow. It connects to Chapter 8's concept of building your Personal Ripple Field.
+            </p>
+
+            <div class="shortcut-features">
+                <span class="feature-tag">Evening Routine</span>
+                <span class="feature-tag">Reflection</span>
+                <span class="feature-tag">Goal Setting</span>
+                <span class="feature-tag">Chapter 8</span>
+            </div>
+
+            <button class="steps-toggle" onclick="toggleSteps('reflection-steps')">
+                Show Setup Steps &#9660;
+            </button>
+
+            <div class="steps-content" id="reflection-steps">
+                <div class="steps-container">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">
+                            <strong>Create a new shortcut</strong>
+                            Open the Shortcuts app and tap <strong>+</strong>.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">
+                            <strong>Add action: "Show Alert"</strong>
+                            Title: <code>Evening Ripple Reflection 🌙</code><br>
+                            Message: <code>Let's look back at the ripples you created today. Take a moment to think about your actions and their effects.</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">
+                            <strong>Add action: "Ask for Input"</strong>
+                            Prompt: <code>What was the BEST ripple you created today?</code><br>
+                            Input type: <code>Text</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">
+                            <strong>Add action: "Ask for Input"</strong>
+                            Prompt: <code>Is there a ripple you wish you could do differently?</code><br>
+                            Input type: <code>Text</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-text">
+                            <strong>Add action: "Choose from Menu"</strong>
+                            Prompt: <code>How would you rate your ripples today?</code><br>
+                            Options: <code>Amazing! 🌟🌟🌟</code>, <code>Pretty Good 🌟🌟</code>, <code>Could Be Better 🌟</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <div class="step-text">
+                            <strong>Add encouraging messages for each rating</strong>
+                            Add "Show Alert" inside each option with an appropriate message:<br>
+                            Amazing: <code>You're becoming a true Ripple Master! Keep creating those amazing ripples!</code><br>
+                            Pretty Good: <code>Great work today! Every positive ripple counts. You're growing stronger!</code><br>
+                            Could Be Better: <code>That's okay! Tomorrow is a brand new pond with fresh ripples to make. You've got this!</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">7</div>
+                        <div class="step-text">
+                            <strong>Add action: "Ask for Input"</strong>
+                            Prompt: <code>What ripple do you want to create tomorrow?</code><br>
+                            Input type: <code>Text</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">8</div>
+                        <div class="step-text">
+                            <strong>Add action: "Text" then "Append to Note"</strong>
+                            Format the reflection entry:<br>
+                            <code>🌙 Evening Reflection - [Current Date]</code><br>
+                            <code>Best Ripple: [answer from step 3]</code><br>
+                            <code>Would Change: [answer from step 4]</code><br>
+                            <code>Rating: [Chosen Item from step 5]</code><br>
+                            <code>Tomorrow's Goal: [answer from step 7]</code><br>
+                            <code>---</code><br>
+                            Append to <strong>"My Ripple Journal"</strong>.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">9</div>
+                        <div class="step-text">
+                            <strong>Name your shortcut</strong>
+                            Set it to <code>Evening Ripple Reflection</code>. Choose the 🌙 icon and a pink color.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="automation-note">
+                    <h4>Make It Automatic</h4>
+                    <p>Create an automation set to your bedtime (e.g. 8:00 PM). This pairs perfectly with the morning Daily Check-In for a complete ripple routine!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shortcut 6: Open The Ripple Code -->
+        <div class="shortcut-card teal" id="open-ebook">
+            <div class="shortcut-header">
+                <div class="shortcut-icon">📖</div>
+                <div>
+                    <div class="shortcut-title">Open The Ripple Code</div>
+                    <div class="shortcut-subtitle">Quick launcher for your ebook lessons</div>
+                </div>
+            </div>
+
+            <p class="shortcut-description">
+                The simplest shortcut - but one of the most useful! This gives you a one-tap Home Screen button to jump straight to The Ripple Code ebook. You can choose which chapter to open or go to the main page.
+            </p>
+
+            <div class="shortcut-features">
+                <span class="feature-tag">Quick Access</span>
+                <span class="feature-tag">Chapter Selection</span>
+                <span class="feature-tag">Home Screen Widget</span>
+                <span class="feature-tag">All Chapters</span>
+            </div>
+
+            <button class="steps-toggle" onclick="toggleSteps('open-steps')">
+                Show Setup Steps &#9660;
+            </button>
+
+            <div class="steps-content" id="open-steps">
+                <div class="steps-container">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">
+                            <strong>Create a new shortcut</strong>
+                            Open the Shortcuts app and tap <strong>+</strong>.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">
+                            <strong>Add action: "Choose from Menu"</strong>
+                            Prompt: <code>Where would you like to go?</code><br>
+                            Options: <code>Main Page</code>, <code>Choose a Chapter</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">
+                            <strong>For "Main Page":</strong>
+                            Add action: "Open URLs"<br>
+                            URL: <code>https://a-tndn.github.io/ripple-code-ebook/</code>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">
+                            <strong>For "Choose a Chapter":</strong>
+                            Add action: "Choose from Menu"<br>
+                            Add options for Chapters 1-15:<br>
+                            <code>Ch 1: The First Ripple</code><br>
+                            <code>Ch 2: Cause, Carrier, Echo</code><br>
+                            <code>Ch 3: The Laws of Ripples</code><br>
+                            <code>Ch 4: Distortions and Neutrality</code><br>
+                            <code>Ch 5: The Ripple Log</code><br>
+                            ...and so on for all 15 chapters.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-text">
+                            <strong>For each chapter, add: "Open URLs"</strong>
+                            Set the URL to the chapter's page:<br>
+                            Ch 1: <code>https://a-tndn.github.io/ripple-code-ebook/chapter1.html</code><br>
+                            Ch 2: <code>https://a-tndn.github.io/ripple-code-ebook/chapter2.html</code><br>
+                            ...and so on through chapter15.html.
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <div class="step-text">
+                            <strong>Name your shortcut</strong>
+                            Set it to <code>The Ripple Code</code>. Choose the 📖 icon and a teal color.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tip-box">
+                    <strong>Tip:</strong> Add this shortcut as a Home Screen widget! Go to your Home Screen, long-press to edit, add the Shortcuts widget, and select this shortcut. Now The Ripple Code is always one tap away!
+                </div>
+            </div>
+        </div>
+
+        <!-- Bonus Section -->
+        <div class="section-divider"><span>Bonus Tips</span></div>
+
+        <div class="shortcut-card">
+            <div class="shortcut-header">
+                <div class="shortcut-icon">💡</div>
+                <div>
+                    <div class="shortcut-title">Getting the Most from Your Shortcuts</div>
+                    <div class="shortcut-subtitle">Pro tips for young Ripple Makers</div>
+                </div>
+            </div>
+
+            <div style="padding: var(--space-sm) 0;">
+                <h4 style="margin-bottom: var(--space-xs);">Use Siri Voice Commands</h4>
+                <p>You can run any shortcut by saying "Hey Siri" followed by the shortcut name. Try: <em>"Hey Siri, Ripple Journal"</em> or <em>"Hey Siri, Kindness Ripple Challenge"</em></p>
+
+                <h4 style="margin-top: var(--space-sm); margin-bottom: var(--space-xs);">Add to Home Screen</h4>
+                <p>Any shortcut can be added to your Home Screen as an app icon. In the Shortcuts app, long-press a shortcut, tap "Details," then "Add to Home Screen."</p>
+
+                <h4 style="margin-top: var(--space-sm); margin-bottom: var(--space-xs);">Build Your Streak</h4>
+                <p>Use the morning and evening shortcuts every day to build a streak! Check your "My Ripple Journal" note at the end of each week to see how many days you logged.</p>
+
+                <h4 style="margin-top: var(--space-sm); margin-bottom: var(--space-xs);">Share with Friends</h4>
+                <p>Once you've created a shortcut, you can share it! In the Shortcuts app, long-press a shortcut, tap "Share," and send the link to friends or family so they can become Ripple Makers too.</p>
+
+                <h4 style="margin-top: var(--space-sm); margin-bottom: var(--space-xs);">Create Your Own!</h4>
+                <p>These six shortcuts are just a starting point. As you progress through The Ripple Code, try creating your own shortcuts based on what you learn. Maybe a "Trust Builder" shortcut from Chapter 10, or a "Communication Check" from Chapter 13!</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: var(--space-lg); margin-bottom: var(--space-md);">
+            <a href="index.html" class="back-link">&#8592; Back to The Ripple Code</a>
+        </div>
+    </div>
+
+    <script>
+        function toggleSteps(id) {
+            const content = document.getElementById(id);
+            const button = content.previousElementSibling;
+
+            if (content.classList.contains('active')) {
+                content.classList.remove('active');
+                button.innerHTML = 'Show Setup Steps &#9660;';
+            } else {
+                content.classList.add('active');
+                button.innerHTML = 'Hide Setup Steps &#9650;';
+            }
+        }
+    </script>
+</body>
+</html>
